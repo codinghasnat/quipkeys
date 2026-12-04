@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Try QuipKeys</title>
+<meta name="description" content="Three one-minute typing rounds: once on your own, once with QuipKeys, once without looking at the keyboard. The real QuipKeys engine runs in this page; nothing you type leaves your browser.">
+<meta property="og:title" content="Try QuipKeys: see your typing with and without it">
+<meta name="theme-color" content="#ffe14a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64'%3E%3Crect x='4' y='8' width='56' height='52' rx='13' fill='%2317140a'/%3E%3Crect x='8' y='4' width='48' height='46' rx='10' fill='%23ffe14a'/%3E%3Ccircle cx='30' cy='25.5' r='11' fill='none' stroke='%2317140a' stroke-width='6'/%3E%3Cpath d='M32.5 28l11.5 11.5' stroke='%2317140a' stroke-width='6.5'/%3E%3Ccircle cx='44' cy='39.5' r='3.25' fill='%2317140a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #ffe14a; --paper-deep: #f2cc1d; --ink: #17140a; --ink-soft: #4d4526; --muted: #8a8160;
+  --squiggle: #d9262c; --fix: #1a56d6; --cap: #fffbea; --cap-edge: #d8c784; --cap-shadow: #9a8434; --sheet: #fffdf3;
+  --display: "Archivo", "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--paper); }
+body { margin: 0; color: var(--ink); font: 400 clamp(1rem, 0.96rem + 0.2vw, 1.125rem)/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--fix); outline-offset: 3px; }
+.col { max-width: 980px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--display); font-variation-settings: "wdth" 125; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 1.5rem + 4.4vw, 5.2rem); font-weight: 900; line-height: 0.92; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.5rem); font-weight: 850; line-height: 1; }
+p { margin: 0; max-width: 62ch; }
+.top { display: flex; justify-content: space-between; align-items: center; padding-block: 20px; gap: 12px; }
+.mark { display: flex; align-items: center; gap: 12px; font: 900 1.3rem/1 var(--display); font-variation-settings: "wdth" 125; text-decoration: none; }
+.mark svg { width: 40px; height: 40px; }
+.engine { font: 600 0.82rem/1.2 var(--mono); color: var(--ink-soft); display: flex; align-items: center; gap: 10px; }
+.engine .bar { width: 90px; height: 8px; border-radius: 4px; background: var(--paper-deep); overflow: hidden; }
+.engine .bar i { display: block; height: 100%; width: 0; background: var(--ink); transition: width 200ms; }
+.engine.ready .bar { display: none; }
+
+.steps { display: flex; gap: 8px; flex-wrap: wrap; margin-block: 8px 4px; }
+.steps span { font: 700 0.82rem/1 var(--mono); padding: 7px 10px; border-radius: 99px; background: var(--paper-deep); color: var(--ink-soft); }
+.steps span.on { background: var(--ink); color: var(--paper); }
+.steps span.done { background: var(--cap); color: var(--ink); }
+
+.screen { padding-block: 18px 56px; display: grid; gap: 24px; }
+.screen[hidden] { display: none; }
+.lead { font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem); color: var(--ink-soft); line-height: 1.45; max-width: 46ch; }
+.rounds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.round { background: var(--sheet); border-radius: 6px; padding: 18px 18px 20px; box-shadow: 0 1px 0 rgba(23,20,10,.08), 0 14px 30px -16px rgba(77, 62, 0, 0.5); display: grid; gap: 6px; align-content: start; }
+.round .n { font: 900 2.2rem/1 var(--display); font-variation-settings: "wdth" 125; }
+.round b { font: 800 1.1rem/1.2 var(--display); font-variation-settings: "wdth" 112; }
+.round p { color: var(--ink-soft); font-size: 0.98rem; }
+.keybtn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px 16px; border-radius: 12px; border: 0; cursor: pointer; text-decoration: none;
+  font: 800 1.1rem/1 var(--display); font-variation-settings: "wdth" 110; background: var(--ink); color: var(--paper); box-shadow: 0 5px 0 #000; transition: transform 70ms, box-shadow 70ms; justify-self: start; }
+.keybtn.light { background: var(--cap); color: var(--ink); box-shadow: inset 0 -4px 0 var(--cap-edge), 0 5px 0 var(--cap-shadow); }
+.keybtn:active { transform: translateY(4px); box-shadow: 0 1px 0 #000; }
+.keybtn:disabled { opacity: 0.5; cursor: default; transform: none; }
+.buttons { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.small { font-size: 0.86rem; color: var(--ink-soft); max-width: 80ch; }
+.notice { background: var(--ink); color: var(--paper); border-radius: 8px; padding: 14px 16px; font-weight: 700; }
+
+/* instructions before a round */
+.brief { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: center; background: var(--sheet); border-radius: 6px; padding: 22px 24px;
+  box-shadow: 0 1px 0 rgba(23,20,10,.08), 0 18px 40px -16px rgba(77, 62, 0, 0.45); }
+.brief .big { font: 900 4rem/1 var(--display); font-variation-settings: "wdth" 125; }
+.brief h2 { margin-bottom: 6px; }
+.brief p { color: var(--ink-soft); }
+.brief .rule { color: var(--ink); font-weight: 700; margin-top: 8px; }
+.qkon { display: inline-block; font: 700 0.8rem/1 var(--mono); padding: 6px 9px; border-radius: 6px; background: var(--fix); color: #fff; vertical-align: 0.15em; }
+.qkoff { display: inline-block; font: 700 0.8rem/1 var(--mono); padding: 6px 9px; border-radius: 6px; background: var(--muted); color: #fff; vertical-align: 0.15em; }
+
+/* typing */
+.pad { background: var(--sheet); border-radius: 6px; padding: 22px 24px 18px; box-shadow: 0 1px 0 rgba(23,20,10,.08), 0 18px 40px -16px rgba(77, 62, 0, 0.45); display: grid; gap: 16px; cursor: text; }
+.pad:focus { outline: none; box-shadow: 0 0 0 3px var(--ink), 0 18px 40px -16px rgba(77, 62, 0, 0.45); }
+.target { font: 400 clamp(1.15rem, 1rem + 0.8vw, 1.55rem)/1.7 var(--mono); color: var(--muted); }
+.target .w.done { color: var(--ink-soft); }
+.target .w.cur { color: var(--ink); background: rgba(255, 225, 74, 0.55); border-radius: 4px; box-shadow: 0 0 0 3px rgba(255, 225, 74, 0.55); }
+.target.hide { filter: blur(0); }
+.typed { font: 400 clamp(1.15rem, 1rem + 0.8vw, 1.55rem)/1.7 var(--mono); min-height: 3.4em; border-top: 2px dashed rgba(23,20,10,.15); padding-top: 12px; overflow-wrap: anywhere; }
+.typed .bad { text-decoration: underline wavy var(--squiggle); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.typed .fixed { color: var(--fix); }
+.typed .fixed.fresh { animation: snap 600ms ease-out; }
+@keyframes snap { 0% { background: rgba(26, 86, 214, .25); } 100% { background: transparent; } }
+.caret { display: inline-block; width: 2px; height: 1.15em; background: var(--ink); vertical-align: -0.2em; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.live { display: flex; gap: 22px; font: 600 0.9rem/1 var(--mono); color: var(--ink-soft); flex-wrap: wrap; }
+.live b { color: var(--ink); }
+.hint { font-size: 0.9rem; color: var(--ink-soft); }
+
+/* results */
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.stat { background: var(--sheet); border-radius: 6px; padding: 16px 18px; box-shadow: 0 1px 0 rgba(23,20,10,.08), 0 10px 24px -16px rgba(77, 62, 0, 0.5); }
+.stat small { display: block; font: 600 0.8rem/1.3 var(--mono); color: var(--ink-soft); }
+.stat .v { font: 900 clamp(2rem, 1.5rem + 2vw, 3rem)/1.05 var(--display); font-variation-settings: "wdth" 125; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stat .v.blue { color: var(--fix); }
+.same { background: var(--ink); color: var(--paper); border-radius: 8px; padding: 18px 20px; display: grid; gap: 6px; }
+.same b { font: 900 clamp(1.4rem, 1.1rem + 1.2vw, 2rem)/1.1 var(--display); font-variation-settings: "wdth" 115; }
+.same span { color: #e8dca0; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+th, td { text-align: left; padding: 14px 12px 14px 0; border-bottom: 2px solid var(--ink); font-variant-numeric: tabular-nums; }
+thead th { font: 800 0.95rem/1.2 var(--display); font-variation-settings: "wdth" 112; border-bottom-width: 3px; }
+tbody th { font-weight: 700; }
+td.up { color: var(--fix); font-weight: 800; }
+.headline { font: 900 clamp(2rem, 1.4rem + 3vw, 3.6rem)/1 var(--display); font-variation-settings: "wdth" 125; letter-spacing: -0.02em; }
+.headline .blue { color: var(--fix); }
+footer { padding-block: 24px 40px; font-size: 0.9rem; color: var(--ink-soft); border-top: 3px solid var(--ink); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
+
+@media (max-width: 760px) {
+  .rounds, .pair { grid-template-columns: minmax(0, 1fr); }
+  .brief { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="col">
+  <header class="top">
+    <a class="mark" href="../"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="8" width="56" height="52" rx="13" fill="#17140a"/><rect x="8" y="4" width="48" height="46" rx="10" fill="#fffbea"/><circle cx="30" cy="25.5" r="11" fill="none" stroke="#17140a" stroke-width="6"/><path d="M32.5 28l11.5 11.5" stroke="#17140a" stroke-width="6.5"/><circle cx="44" cy="39.5" r="3.25" fill="#17140a"/></svg>QuipKeys</a>
+    <div class="engine" id="engine" role="status"><span class="bar"><i id="engbar"></i></span><span id="engtxt">Loading QuipKeys…</span></div>
+  </header>
+  <div class="steps" id="steps" aria-hidden="true"><span data-s="1">1 · On your own</span><span data-s="2">2 · With QuipKeys</span><span data-s="3">3 · Eyes off the keys</span><span data-s="4">Results</span></div>
+
+  <!-- intro -->
+  <section class="screen" id="s-intro">
+    <h1>See your typing with QuipKeys.</h1>
+    <p class="lead">Three quick rounds, about a minute each. Same kind of everyday sentences every time, different words each round. The real QuipKeys engine runs right here in this page; nothing you type leaves your browser.</p>
+    <div class="rounds">
+      <div class="round"><span class="n">1</span><b>On your own</b><p>QuipKeys is off. Type the sentences the way you normally do.</p></div>
+      <div class="round"><span class="n">2</span><b>With QuipKeys</b><p>It's on. Don't worry about hitting the right keys: just type, fast, and don't go back.</p></div>
+      <div class="round"><span class="n">3</span><b>Eyes off the keys</b><p>Cover your keyboard with a sheet of paper, or just never look down. QuipKeys stays on.</p></div>
+    </div>
+    <p class="notice" id="nokeys" hidden>This test needs a physical keyboard. Come back on a laptop or desktop.</p>
+    <div class="buttons"><button class="keybtn" id="start">Start round 1</button><span class="small">Takes about 3 minutes. Press Esc to restart a round.</span></div>
+  </section>
+
+  <!-- before a round -->
+  <section class="screen" id="s-brief" hidden>
+    <div class="brief">
+      <span class="big" id="b-n">2</span>
+      <div>
+        <h2 id="b-title"></h2>
+        <p id="b-text"></p>
+        <p class="rule" id="b-rule"></p>
+      </div>
+    </div>
+    <div class="buttons"><button class="keybtn" id="go">Start</button><span class="small" id="b-wait"></span></div>
+  </section>
+
+  <!-- typing -->
+  <section class="screen" id="s-type" hidden>
+    <div class="live"><span id="l-round"></span><span>time <b id="l-time">0.0s</b></span><span>speed <b id="l-wpm">0 wpm</b></span><span id="l-fix"></span></div>
+    <div class="pad" id="pad" tabindex="0" aria-label="Typing area: type the sentences shown">
+      <div class="target" id="target"></div>
+      <div class="typed" id="typed" aria-live="off"></div>
+    </div>
+    <p class="hint" id="t-hint">Start typing: the timer starts with your first key. Space after each word, including the last one.</p>
+  </section>
+
+  <!-- after a round -->
+  <section class="screen" id="s-round" hidden>
+    <h2 id="r-title"></h2>
+    <div class="pair">
+      <div class="stat"><small>Speed: correct words per minute</small><span class="v" id="r-wpm"></span></div>
+      <div class="stat"><small>Words right</small><span class="v" id="r-acc"></span></div>
+    </div>
+    <div class="same" id="r-same"></div>
+    <div class="buttons"><button class="keybtn" id="next">Next round</button><button class="keybtn light" id="again">Redo this round</button></div>
+  </section>
+
+  <!-- final -->
+  <section class="screen" id="s-final" hidden>
+    <p class="headline" id="f-head"></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>1 · On your own</th><th>2 · With QuipKeys</th><th>3 · Eyes off the keys</th></tr></thead>
+        <tbody id="f-body"></tbody>
+      </table>
+    </div>
+    <div class="same" id="f-same"></div>
+    <p class="small">How it's scored: speed counts only words that end up right (correct words per minute, five characters to a word). "Same keystrokes" scores exactly what you pressed twice, without and with QuipKeys, so practice and warm-up can't explain the difference. Comparisons between rounds also include getting warmed up, and different sentences.</p>
+    <div class="buttons"><a class="keybtn" href="../#get">Get QuipKeys</a><button class="keybtn light" id="copy">Copy my results</button><button class="keybtn light" id="restart">Do it again</button></div>
+  </section>
+
+  <footer>
+    <span>Everything happens in this page: your typing isn't sent or stored anywhere.</span>
+    <a href="../">Back to QuipKeys</a>
+  </footer>
+</div>
+
+<script src="sentences.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ---------- the engine (the real one, compiled to WebAssembly) ----------
+let X = null;
+const enc = new TextEncoder(), dec = new TextDecoder();
+const readOut = (ptr) => dec.decode(new Uint8Array(X.memory.buffer, ptr, X.qk_out_len()));
+function qkPush(word, times) {
+  const b = enc.encode(word);
+  const p = X.qk_alloc(b.length);
+  new Uint8Array(X.memory.buffer, p, b.length).set(b);
+  let tp = 0, n = 0;
+  if (times && times.length === b.length) {
+    n = times.length; tp = X.qk_alloc(n * 4);
+    new Float32Array(X.memory.buffer, tp, n).set(times);
+  }
+  const r = JSON.parse(readOut(X.qk_push(p, b.length, tp, n)));
+  X.qk_free(p, b.length); if (tp) X.qk_free(tp, n * 4);
+  return r.edits;
+}
+/** Run typed words through a fresh session; returns the corrected words. */
+function replay(words) {
+  X.qk_reset();
+  const out = words.map((w) => w.typed);
+  for (const w of words) for (const e of qkPush(w.typed, w.times)) out[e.i] = e.new;
+  return out;
+}
+async function loadEngine() {
+  const res = await fetch("quipkeys.wasm.bin");
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const total = +res.headers.get("content-length") || 0;
+  const reader = res.body.getReader(), parts = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); got += value.length;
+    if (total) { $("engbar").style.width = (100 * got / total).toFixed(0) + "%"; $("engtxt").textContent = `Loading QuipKeys… ${(got / 1e6).toFixed(0)} of ${(total / 1e6).toFixed(0)} MB`; }
+  }
+  let bytes = new Blob(parts);
+  const head = new Uint8Array(await bytes.slice(0, 2).arrayBuffer());
+  if (head[0] === 0x1f && head[1] === 0x8b) bytes = await new Response(bytes.stream().pipeThrough(new DecompressionStream("gzip"))).blob();
+  const { instance } = await WebAssembly.instantiate(await bytes.arrayBuffer(), {});
+  X = instance.exports; X.qk_init();
+  $("engine").classList.add("ready"); $("engtxt").textContent = "QuipKeys ready";
+  onEngine();
+}
+
+// ---------- the three rounds ----------
+const ROUNDS = [
+  { n: 1, qk: false, title: "On your own", text: "QuipKeys is off. Type the sentences the way you normally do.", rule: "Fix mistakes if you usually would." },
+  { n: 2, qk: true, title: "With QuipKeys", text: "QuipKeys is on and fixing as you go. Don't worry about where your fingers land: just type, as fast as feels comfortable.", rule: "Don't go back to fix things. Let QuipKeys do it." },
+  { n: 3, qk: true, title: "Eyes off the keys", text: "Put a sheet of paper over your keyboard (slide your hands under it), or just keep your eyes on the screen the whole time.", rule: "No peeking at the keys. QuipKeys is still on." },
+];
+const WORDS_PER_ROUND = 32;
+let roundIx = 0, results = [], texts = [];
+
+function shuffle(a, seed) {
+  let s = seed >>> 0;
+  const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+/** Three different sets of sentences, never repeated across rounds. */
+function pickTexts() {
+  const pool = shuffle([...window.QK_SENTENCES], Date.now());
+  const sets = [[], [], []];
+  let k = 0;
+  for (const set of sets) {
+    while (set.length < WORDS_PER_ROUND && k < pool.length) set.push(...pool[k++].split(" "));
+    set.length = Math.min(set.length, WORDS_PER_ROUND);
+  }
+  return sets;
+}
+
+// ---------- typing ----------
+let target = [], words = [], cur = "", curTimes = [], t0 = 0, done = true, typing = false, fixes = 0, lastEditIdx = -1, timer = null, fresh = -1;
+const R = () => ROUNDS[roundIx];
+
+function startRound() {
+  target = texts[roundIx]; words = []; cur = ""; curTimes = []; t0 = 0; done = false; typing = true; fixes = 0; lastEditIdx = -1; fresh = -1;
+  if (X) X.qk_reset();
+  clearInterval(timer); timer = null;
+  $("l-round").innerHTML = `Round ${R().n} ` + (R().qk ? '<span class="qkon">QuipKeys on</span>' : '<span class="qkoff">QuipKeys off</span>');
+  $("l-time").textContent = "0.0s"; $("l-wpm").textContent = "0 wpm"; $("l-fix").textContent = "";
+  show("s-type"); render(); $("pad").focus();
+}
+function commit() {
+  if (!cur) return;
+  const w = { typed: cur, times: curTimes.map((t) => t - t0), out: cur, fixed: false };
+  words.push(w); cur = ""; curTimes = [];
+  if (R().qk) {
+    lastEditIdx = -1;
+    for (const e of qkPush(w.typed, w.times)) {
+      const tw = words[e.i]; tw.out = e.new; tw.fixed = tw.out !== tw.typed; if (tw.fixed) fixes++; lastEditIdx = e.i; fresh = e.i;
+    }
+  }
+  if (words.length >= target.length) finish();
+}
+function reopenLast() {
+  const w = words.pop(); cur = w.typed; curTimes = w.times.map((t) => t + t0);
+  if (R().qk) { const out = replay(words); words.forEach((x, i) => { x.fixed = out[i] !== x.typed; x.out = out[i]; }); }
+  lastEditIdx = -1;
+}
+function onKey(e) {
+  if (!typing || done || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Escape") { startRound(); return; }
+  const k = e.key;
+  if (k === " " || k === "Backspace" || k.length === 1) e.preventDefault(); else return;
+  if (!t0) { t0 = performance.now(); timer = setInterval(tick, 200); $("t-hint").textContent = R().qk ? "QuipKeys fixes each word when you press space. Blue words were fixed." : "Keep going. Space after the last word finishes the round."; }
+  fresh = -1;
+  if (k === " ") commit();
+  else if (k === "Backspace") {
+    if (cur) { cur = cur.slice(0, -1); curTimes.pop(); }
+    else if (lastEditIdx >= 0 && R().qk) {
+      const r = JSON.parse(readOut(X.qk_reject(lastEditIdx)));
+      if (r) { const w = words[r.i]; w.out = r.new; w.fixed = false; fixes--; }
+      lastEditIdx = -1;
+    } else if (words.length) reopenLast();
+  } else {
+    cur += k; curTimes.push(performance.now());
+    if (words.length === target.length - 1 && cur === target[target.length - 1]) commit();
+  }
+  if (!done) render();
+}
+function tick() {
+  const s = (performance.now() - t0) / 1000;
+  $("l-time").textContent = s.toFixed(1) + "s";
+  const chars = words.reduce((a, w) => a + w.typed.length + 1, 0) + cur.length;
+  $("l-wpm").textContent = Math.round(chars / 5 / (s / 60) || 0) + " wpm";
+  if (R().qk) $("l-fix").innerHTML = `fixed <b>${fixes}</b>`;
+}
+function render() {
+  const n = words.length;
+  $("target").innerHTML = target.map((w, i) => `<span class="w ${i < n ? "done" : i === n ? "cur" : ""}">${esc(w)}</span>`).join(" ");
+  const parts = words.map((w, i) => {
+    const ok = w.out === target[i];
+    return `<span class="${ok ? "" : "bad"} ${w.fixed ? "fixed" : ""} ${i === fresh ? "fresh" : ""}" title="${w.fixed ? "you typed: " + esc(w.typed) : ""}">${esc(w.out)}</span>`;
+  });
+  parts.push(`<span>${esc(cur)}</span><span class="caret"></span>`);
+  $("typed").innerHTML = parts.join(" ");
+}
+
+// ---------- scoring ----------
+/** Words of `out` that line up with the target (longest common subsequence). */
+function matched(out, tgt) {
+  const a = out.join(" ").split(" ").filter(Boolean);
+  const n = a.length, m = tgt.length, dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++)
+    dp[i][j] = a[i - 1] === tgt[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+  const ok = []; let i = n, j = m;
+  while (i > 0 && j > 0) {
+    if (a[i - 1] === tgt[j - 1]) { ok.push(tgt[j - 1]); i--; j--; }
+    else if (dp[i - 1][j] >= dp[i][j - 1]) i--; else j--;
+  }
+  return ok;
+}
+function score(out, tgt, mins) {
+  const ok = matched(out, tgt);
+  return { wpm: ok.reduce((s, w) => s + w.length + 1, 0) / 5 / mins, acc: 100 * ok.length / tgt.length };
+}
+function finish() {
+  done = true; typing = false; clearInterval(timer);
+  const mins = (performance.now() - t0) / 60000;
+  const raw = words.map((w) => w.typed);
+  const res = { n: R().n, qk: R().qk, mins, raw: score(raw, target, mins), words: words.map((w) => ({ typed: w.typed, times: w.times })), target };
+  // The same keystrokes, the other way: with QuipKeys if it was off (once the engine is here), as typed if it was on.
+  res.with = R().qk ? score(words.map((w) => w.out), target, mins) : X ? score(replay(res.words), target, mins) : null;
+  results[roundIx] = res;
+  showRoundResult();
+}
+
+// ---------- screens ----------
+function show(id) {
+  for (const s of document.querySelectorAll(".screen")) s.hidden = s.id !== id;
+  const step = id === "s-final" ? 4 : roundIx + 1;
+  document.querySelectorAll("#steps span").forEach((s) => {
+    const k = +s.dataset.s;
+    s.className = k === step ? "on" : k < step ? "done" : "";
+  });
+  window.scrollTo({ top: 0 });
+}
+const pct = (x) => Math.round(x) + "%";
+const wpm = (x) => Math.round(x);
+function showRoundResult() {
+  const r = results[roundIx];
+  const mine = r.qk ? r.with : r.raw;
+  $("r-title").textContent = `Round ${r.n} done: ${ROUNDS[roundIx].title}`;
+  $("r-wpm").textContent = wpm(mine.wpm); $("r-wpm").className = "v" + (r.qk ? " blue" : "");
+  $("r-acc").textContent = pct(mine.acc); $("r-acc").className = "v" + (r.qk ? " blue" : "");
+  if (r.qk) {
+    $("r-same").innerHTML = `<b>You typed ${pct(r.raw.acc)} of words right. QuipKeys made it ${pct(r.with.acc)}.</b><span>Same keystrokes, scored twice: as you typed them, ${wpm(r.raw.wpm)} correct words a minute; with QuipKeys, ${wpm(r.with.wpm)}.</span>`;
+  } else if (r.with) {
+    $("r-same").innerHTML = `<b>If QuipKeys had been on for these exact keystrokes: ${pct(r.with.acc)} right, ${wpm(r.with.wpm)} a minute.</b><span>Next, try typing for it: faster, without going back.</span>`;
+  } else {
+    $("r-same").innerHTML = `<b>That's your baseline.</b><span>Next round QuipKeys switches on.</span>`;
+  }
+  $("next").textContent = roundIx < 2 ? `Next: round ${roundIx + 2}` : "See my results";
+  show("s-round");
+}
+function brief() {
+  const r = R();
+  $("b-n").textContent = r.n; $("b-title").textContent = r.title; $("b-text").textContent = r.text; $("b-rule").textContent = r.rule;
+  show("s-brief"); syncWait();
+}
+/** Rounds with QuipKeys need the engine; round 1 doesn't. */
+function syncWait() {
+  const need = R().qk && !X;
+  $("go").disabled = need;
+  $("b-wait").textContent = need ? "Waiting for QuipKeys to finish loading…" : "";
+}
+function onEngine() {
+  if (!$("s-brief").hidden) syncWait();
+  // Round 1 finished before the engine arrived: add its "what if" now.
+  const r0 = results[0];
+  if (r0 && !r0.with) { r0.with = score(replay(r0.words), r0.target, r0.mins); if (!$("s-round").hidden && roundIx === 0) showRoundResult(); }
+}
+function finalResults() {
+  const [a, b, c] = results;
+  const row = (label, f, up) => `<tr><th>${label}</th>${results.map((r, i) => `<td class="${up && i > 0 && f(r) > f(a) ? "up" : ""}">${f(r) == null ? "–" : f(r)}</td>`).join("")}</tr>`;
+  $("f-body").innerHTML =
+    row("Speed (correct words a minute)", (r) => wpm((r.qk ? r.with : r.raw).wpm), true) +
+    row("Words right", (r) => pct((r.qk ? r.with : r.raw).acc), true) +
+    row("Words right as you typed them", (r) => pct(r.raw.acc)) +
+    row("Words right after QuipKeys (round 1: if it had been on)", (r) => (r.with ? pct(r.with.acc) : null));
+  const best = [b, c].reduce((x, y) => ((y.with.wpm > x.with.wpm) ? y : x));
+  const dw = wpm(best.with.wpm) - wpm(a.raw.wpm);
+  $("f-head").innerHTML = dw > 0
+    ? `With QuipKeys you typed <span class="blue">${dw} more correct words a minute</span>${best === c ? ", without even looking" : ""}.`
+    : `QuipKeys took your typing from <span class="blue">${pct(b.raw.acc)} to ${pct(b.with.acc)}</span> words right.`;
+  $("f-same").innerHTML = `<b>Same keystrokes, with and without QuipKeys: round 2 went from ${pct(b.raw.acc)} to ${pct(b.with.acc)} words right; eyes off the keys, ${pct(c.raw.acc)} to ${pct(c.with.acc)}.</b><span>That part can't be warm-up: it's the exact same key presses, scored twice.</span>`;
+  show("s-final");
+}
+
+$("start").onclick = () => { texts = pickTexts(); results = []; roundIx = 0; startRound(); };
+$("go").onclick = startRound;
+$("next").onclick = () => { if (roundIx < 2) { roundIx++; brief(); } else finalResults(); };
+$("again").onclick = startRound;
+$("restart").onclick = () => { texts = pickTexts(); results = []; roundIx = 0; startRound(); };
+$("copy").onclick = async () => {
+  const [a, b, c] = results;
+  const text = `My typing with QuipKeys:\n` +
+    `On my own: ${wpm(a.raw.wpm)} wpm, ${pct(a.raw.acc)} right\n` +
+    `With QuipKeys: ${wpm(b.with.wpm)} wpm, ${pct(b.with.acc)} right\n` +
+    `Eyes off the keys: ${wpm(c.with.wpm)} wpm, ${pct(c.with.acc)} right\n` + location.href;
+  try { await navigator.clipboard.writeText(text); $("copy").textContent = "Copied ✓"; } catch { $("copy").textContent = "Couldn't copy"; }
+};
+$("pad").addEventListener("click", () => $("pad").focus());
+window.addEventListener("keydown", onKey);
+// Touch-only devices can't take this test.
+if (matchMedia("(hover: none) and (pointer: coarse)").matches) { $("nokeys").hidden = false; }
+loadEngine().catch((err) => { $("engtxt").textContent = "QuipKeys didn't load (" + err.message + "). Reload to try again."; });
+</script>
+</body>
+</html>

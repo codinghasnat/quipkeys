@@ -124,6 +124,14 @@ p { margin: 0; max-width: 62ch; }
 .claim p { margin-top: 10px; font-size: 1.05rem; max-width: 26ch; }
 .small { font-size: 0.86rem; color: var(--ink-soft); max-width: 90ch; }
 
+/* try-it band */
+.tryband { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; text-decoration: none; background: var(--ink); color: var(--paper);
+  border-radius: 12px; padding: 20px 24px; box-shadow: 0 6px 0 #000; transition: transform 80ms, box-shadow 80ms; }
+.tryband:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #000; }
+.tryband span { max-width: 60ch; color: #e8dca0; }
+.tryband b { color: var(--paper); }
+.tryband .go { font: 900 1.3rem/1 var(--display); font-variation-settings: "wdth" 115; color: var(--paper); }
+
 /* ticker */
 .ticker { background: var(--ink); color: var(--paper); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); overflow: hidden; padding-block: 16px; }
 .ticker .track { display: flex; gap: 46px; width: max-content; animation: slide 46s linear infinite; font: 600 clamp(1rem, 0.9rem + 0.6vw, 1.35rem)/1 var(--mono); }
@@ -291,8 +299,8 @@ footer { padding-block: 28px 40px; font-size: 0.9rem; color: var(--ink-soft); di
     <h1>The brainrot keyboard for sloppy hands.</h1>
     <p class="lead">Mash the keys. QuipKeys fixes your typos the moment you hit space, in every app on <b>Windows and Mac</b>. Free, and nothing you type ever leaves your computer.</p>
     <div class="buttons">
-      <a class="keybtn" href="#get">Get QuipKeys</a>
-      <a class="keybtn light" href="https://github.com/codinghasnat/quipkeys">Read the code</a>
+      <a class="keybtn" href="tryitout/">Try it on your keyboard</a>
+      <a class="keybtn light" href="#get">Get QuipKeys</a>
     </div>
 
     <div class="play">
@@ -318,6 +326,7 @@ footer { padding-block: 28px 40px; font-size: 0.9rem; color: var(--ink-soft); di
       <div class="claim"><div class="n">+21%</div><p>more words right on real, sloppy typing†</p></div>
       <div class="claim"><div class="n">0.1%</div><p>of correctly typed words ever changed. It doesn't fight you.</p></div>
     </div>
+    <a class="tryband" href="tryitout/"><span><b>Don't take our word for it.</b> Three one-minute rounds: on your own, with QuipKeys, then without looking at the keys. See your own numbers.</span><span class="go">Try it out →</span></a>
     <p class="small">* Simulated typist with 3% of letters wrong, on held-out text: 55.8 → 72.5 words per minute once fixing time is counted. At 10% wrong it's 37 → 60. † 33 real typing runs: 75.4% → 91.3% of words right. Full results are in the repo.</p>
   </section>
 
