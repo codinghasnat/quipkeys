@@ -39,6 +39,12 @@ pub fn repair(e: &Engine, raw: &str) -> Option<String> {
     if !raw.is_ascii() || raw.contains("://") || raw.bytes().any(|c| b"@\\_#$%&*=+<>|~`{}:]".contains(&c)) {
         return None;
     }
+    // A whole hand one key over ("vpi;f" for "could", "jr;;p" for "hello")
+    // has its own reading; leave it to that.
+    let body = raw.trim_end_matches(['!', '?']);
+    if [body, body.trim_end_matches(['.', ','])].iter().any(|b| b.len() >= 4 && e.hand_shift(b).is_some()) {
+        return None;
+    }
     let is_letter = |c: u8| c.is_ascii_alphabetic();
     let nletters = b.iter().filter(|&&c| is_letter(c)).count();
     if nletters < 2 {
@@ -249,7 +255,7 @@ mod tests {
         assert_eq!(r("5he").as_deref(), Some("the"));
         assert_eq!(r("he5").as_deref(), Some("her"));
         assert_eq!(r("0lay").as_deref(), Some("play"));
-        for keep in ["hello;", "wi,", "4th", "3pm", "mp3", "covid19", "yes,but", "1,000", "3.5", "google.com", "e.g.", "U.S.", "b4", "2day", "l8r", "x86", "http://a.b", "a;", "fine.", "so...", "Pa.,", "etc.,", "Ph.D.", "i.e.", "a.m.", ".net", "/usr", "web3", "win7", "top5", "ps5", "10am", "5km", "2nd", "3rd", "1st", "4ever", "2night", "4get", "gr8"] {
+        for keep in ["hello;", "wi,", "4th", "3pm", "mp3", "covid19", "yes,but", "1,000", "3.5", "google.com", "e.g.", "U.S.", "b4", "2day", "l8r", "x86", "http://a.b", "a;", "fine.", "so...", "Pa.,", "etc.,", "Ph.D.", "i.e.", "a.m.", ".net", "/usr", "web3", "win7", "top5", "ps5", "10am", "5km", "2nd", "3rd", "1st", "4ever", "2night", "4get", "gr8", "vpi;f", "jr;;p"] {
             assert_eq!(r(keep), None, "{keep}");
         }
     }
