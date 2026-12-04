@@ -359,3 +359,32 @@ every size.
 light 98.21 / 98.20%, moderate 96.57 / 96.53%, blind 88.90 / 88.74%, smash 74.65 / 74.21%.
 Real typing (91.3% / 89.0%), the real-word set (17/32) and every video and screenshot
 example are unchanged. The Windows program went from 74 MB to 62 MB (about 40 MB compressed).
+
+## Keys around the letters ("wi;;" for "will")
+
+The number row and the punctuation keys sit right next to letters: ';' beside L and P, ','
+under M, K and L, '3' over W and E, '[' beside P. A finger landing there typed `wi;;`,
+`h3llo`, `he;p` or `pe0ple`, and the engine used to read those keys as punctuation (giving
+`will;;`) or protect the whole word because of the digit. Now `src/stream/keyslip.rs` reads
+such a key as the letter next to it, or as an extra key hit along with the letter (`y6et`,
+`5the`), when that gives a common word, before the word goes to the decoder. A whole hand
+shifted one key over (`vpi;f` for "could", `jr;;p` for "hello") is left to its own reading.
+It is careful where those keys mean something: a semicolon or comma after a word (`hello;`),
+ordinals and units (`4th`, `3pm`, `10am`), names with digits (`mp3`, `covid19`, `web3`),
+text speak (`2day`, `4ever`, `l8r`, `b4`), a missed space (`yes,but`), abbreviations (`U.S.`,
+`e.g.`, `Pa.,`), numbers and URLs. `QK_KEYSLIP=0` switches it off.
+
+New test, `examples/keyslip_eval.rs`: in one word per clean sentence, hit the digit or
+punctuation key next to a letter instead of it (or as well, a quarter of the time).
+
+| | Off | On |
+|---|---|---|
+| Slipped words restored, test / dev (600 sentences each) | 0% / 0% | **93.2% / 91.5%** |
+| Other words changed | 12 / 11 of ~8,900 | 13 / 10 |
+| Clean eval text changed (dev, test, docs: 5,458 lines) | | 0 lines |
+
+Held-out test split, word accuracy off / on: light 98.20 / 98.20, moderate 96.53 / 96.53,
+messy 93.24 / 93.24, blind 88.83 / 88.83, rough 86.62 / 86.63 (run-to-run noise: a rerun
+flips it), smash 70.83 / 70.83; with `--carry`, rough 87.56 / 87.56 and smash 74.21 / 74.21.
+False corrections identical at every level. The real-word set (17/32, 0/442), Spell by
+sound, the video examples and all unit tests (engine 14, app 54) are unchanged.
