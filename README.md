@@ -125,6 +125,7 @@ scripts/trainer.sh        # builds trainer/quipkeys.wasm, serves http://localhos
 | 10 | Repeated keys | I amm → I am | ✅ |
 | 17 | Hand off by one key | Gello → Hello; `jr;;p` → hello | ✅ |
 | 18 | Long messy runs | I wamt tp gp tp thr stpre | ✅ |
+| 20 | Keys around the letters | `wi;;` → will, `h3llo` → hello, `he;p` → help, `pe0ple` → people, `5he` → the | ✅ digits and `; , . [ /` read as the letter next door when that makes a common word; real semicolons, `3pm`, `4th`, `mp3`, `2day` stay |
 | 19 | Most letters one key off | jrkko how are you → hello how are you | ✅ from sentence context (neighbour-key reading); a lone "jrkko" is left alone |
 | 14 | Missing apostrophes | Dont / im → Don't / I'm | ✅ (table of unambiguous forms; no comma insertion) |
 | 11 | Spelling by sound | fone → phone, nollij → knowledge, edukashun → education | ✅ sounds-like candidates, chosen by sentence context; bolder with **Spell by sound** (see below) |

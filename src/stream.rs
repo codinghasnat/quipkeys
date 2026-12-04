@@ -20,6 +20,7 @@ use std::sync::Arc;
 
 use crate::decoder::{Ctx, DocCache, Engine};
 
+mod keyslip;
 mod lattice;
 use crate::lexicon::WordId;
 
@@ -346,6 +347,19 @@ impl<'e> Stream<'e> {
             }
             None => raw,
         };
+        let slip_owned;
+        let mut slipped = None;
+        let raw = match self.enabled && self.engine.cfg.keyslip {
+            true => match keyslip::repair(self.engine, raw) {
+                Some(fixed) => {
+                    slipped = Some(raw.to_string());
+                    slip_owned = fixed;
+                    slip_owned.as_str()
+                }
+                None => raw,
+            },
+            false => raw,
+        };
         self.estimate_sloppiness(raw);
         // Typical gap between keys, from the last ~200 gaps (median).
         if let Some(t) = &times {
@@ -371,6 +385,17 @@ impl<'e> Stream<'e> {
         crate::decoder::SLOPPY.with(|s| s.set(sloppy));
         let mut edits = self.push_inner(raw, times);
         crate::decoder::SLOPPY.with(|s| s.set(false));
+        // The letters went in for the slipped keys: make sure the screen hears.
+        if let Some(typed) = slipped {
+            let i = self.words.len() - 1;
+            for e in edits.iter_mut().filter(|e| e.index == i) {
+                e.old = typed.clone();
+            }
+            if !edits.iter().any(|e| e.index == i) {
+                let new = self.words[i].output.clone();
+                edits.push(Edit { index: i, old: typed, new, confidence: 1.0, revision: false });
+            }
+        }
         self.update_memory();
         pre.append(&mut edits);
         pre

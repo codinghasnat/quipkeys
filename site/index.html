@@ -260,11 +260,12 @@ footer { padding-block: 28px 40px; font-size: 0.9rem; color: var(--ink-soft); di
 
 /* extras */
 .extras { padding-block: 64px 24px; display: grid; gap: 26px; }
-.extras ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.extras ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
 .extras li { background: #fffdf3; border-radius: 6px; padding: 20px 20px 22px; box-shadow: 0 1px 0 rgba(23,20,10,.08), 0 14px 30px -16px rgba(77, 62, 0, 0.5); color: var(--ink-soft); display: grid; gap: 8px; align-content: start; }
 .extras li b { font: 800 1.2rem/1.2 var(--display); font-variation-settings: "wdth" 112; color: var(--ink); }
 .extras .big { font: 900 2.4rem/1 var(--display); font-variation-settings: "wdth" 125; color: var(--fix); letter-spacing: -0.02em; }
 .extras .tag { font: 600 0.72rem/1 var(--mono); color: #8a8160; }
+.extras code { font: 600 0.92em/1 var(--mono); }
 
 @media (max-width: 760px) {
   .wrow { grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -461,6 +462,7 @@ footer { padding-block: 28px 40px; font-size: 0.9rem; color: var(--ink-soft); di
     <ul>
       <li><span class="tag">Your stats</span><b>See what it's saved you</b><span class="big">1 h 12 min</span>Typos fixed, words checked and time saved, today and all time, measured at your own typing speed. <span class="tag">(example numbers)</span></li>
       <li><span class="tag">Learns your typing</span><b>Your slips, learned on your computer</b>Swap letters a lot? Always hit M for N? It notices and leans its fixes your way. It keeps counts, never words.</li>
+      <li><span class="tag">Keys around the letters</span><b><code>wi;;</code> → will</b><span>Hit the semicolon for L, a 3 for E, a comma for M? It reads the key next door, so <code>h3llo</code>, <code>he;p</code> and <code>pe0ple</code> come out right. Real semicolons, 3pm and mp3 stay put.</span></li>
       <li><span class="tag">Updates</span><b>Keeps itself up to date</b>One click installs a new version, checked against its fingerprint first. It only looks for updates when you ask, or daily if you switch that on.</li>
     </ul>
   </section>

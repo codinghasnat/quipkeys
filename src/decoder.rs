@@ -142,6 +142,8 @@ pub struct Config {
     /// ("gsop uvotygssu" -> "happy birthday"): moving the space is cheap next
     /// to a whole word of slipped letters.
     pub space_cost_mashed: f32,
+    /// Read a digit or ';' ',' '.' '[' '/' typed for the letter next to it (stream/keyslip.rs).
+    pub keyslip: bool,
     /// A hand-shifted word must be at least this common (LM cost, nats).
     pub hand_shift_max_cost: f32,
     /// Shortest typed word we will touch.
@@ -239,6 +241,7 @@ impl Default for Config {
             space_cost: 5.0,
             tau_reseg: 0.9,
             space_cost_mashed: std::env::var("QK_SPACE_MASHED").ok().and_then(|v| v.parse().ok()).unwrap_or(3.0),
+            keyslip: std::env::var("QK_KEYSLIP").map(|v| v != "0").unwrap_or(true),
             merge_margin: 6.0,
             shift_margin: 2.0,
             hand_shift_max_cost: 14.0,

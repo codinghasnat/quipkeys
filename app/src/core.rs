@@ -626,6 +626,14 @@ mod tests {
     }
 
     #[test]
+    fn keys_next_to_letters() {
+        let mut c = Core::new();
+        assert_eq!(simulate(&mut c, &keys("I wi;; ca;; you, h3llo ")), "I will call you, hello ");
+        let mut c = Core::new();
+        assert_eq!(simulate(&mut c, &keys("hello; meet at 3pm on the 4th ")), "hello; meet at 3pm on the 4th ");
+    }
+
+    #[test]
     fn boundary_repair_reaches_back() {
         let mut c = Core::new();
         assert_eq!(simulate(&mut c, &keys("Hellon ice to mee tyou ")), "Hello nice to meet you ");
