@@ -387,4 +387,4 @@ Held-out test split, word accuracy off / on: light 98.20 / 98.20, moderate 96.53
 messy 93.24 / 93.24, blind 88.83 / 88.83, rough 86.62 / 86.63 (run-to-run noise: a rerun
 flips it), smash 70.83 / 70.83; with `--carry`, rough 87.56 / 87.56 and smash 74.21 / 74.21.
 False corrections identical at every level. The real-word set (17/32, 0/442), Spell by
-sound, the video examples and all unit tests (engine 14, app 54) are unchanged.
+sound, the video examples and all unit tests (engine 22, app 54) are unchanged.
